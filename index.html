@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>МЕЛЛХАЙП — фан-саундборд</title>
+  <style>
+    :root{
+      --bg:#0b0b12; --panel:#151523; --text:#f5f5ff; --muted:#a8a8c7;
+      --accent:#8b5cf6; --accent2:#22d3ee; --danger:#fb7185; --gold:#fbbf24;
+    }
+    *{box-sizing:border-box} body{margin:0;font-family:Inter,system-ui,Arial;background:radial-gradient(circle at top,#232347,var(--bg) 55%);color:var(--text);min-height:100vh;overflow-x:hidden}
+    .wrap{max-width:1120px;margin:0 auto;padding:28px 18px 60px}.hero{text-align:center;padding:42px 14px 22px}
+    h1{font-size:clamp(42px,8vw,96px);line-height:.92;margin:0;letter-spacing:-.06em;text-transform:uppercase;
+      background:linear-gradient(90deg,#fff,#c4b5fd 35%,#67e8f9 70%,#fff);-webkit-background-clip:text;background-clip:text;color:transparent;
+      text-shadow:0 0 42px rgba(139,92,246,.35)}
+    .sub{color:var(--muted);font-size:clamp(15px,2vw,20px);max-width:760px;margin:18px auto 0}
+    .badge{display:inline-flex;gap:8px;align-items:center;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);border-radius:999px;padding:8px 14px;color:#e9e9ff;font-size:13px}
+    .grid{display:grid;grid-template-columns:repeat(12,1fr);gap:16px;margin-top:28px}.card{grid-column:span 12;background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.12);border-radius:24px;padding:20px;box-shadow:0 18px 60px rgba(0,0,0,.25);backdrop-filter:blur(8px)}
+    @media(min-width:820px){.span7{grid-column:span 7}.span5{grid-column:span 5}.span4{grid-column:span 4}}
+    h2{margin:0 0 14px;font-size:24px;letter-spacing:-.02em}.btn{border:0;border-radius:18px;padding:16px 18px;font-weight:900;color:#080812;background:linear-gradient(135deg,var(--accent),var(--accent2));cursor:pointer;box-shadow:0 12px 30px rgba(34,211,238,.18);transition:transform .12s ease,filter .12s ease;user-select:none}
+    .btn:hover{transform:translateY(-2px) scale(1.01);filter:saturate(1.2)} .btn:active{transform:translateY(2px) scale(.97)}
+    .btn.alt{background:linear-gradient(135deg,#f472b6,#fb7185)} .btn.gold{background:linear-gradient(135deg,#fbbf24,#f97316)}
+    .pad{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.pad button{min-height:76px;font-size:16px}.note{color:var(--muted);font-size:13px;line-height:1.5;margin-top:12px}
+    .meme{min-height:190px;border-radius:20px;background:linear-gradient(135deg,#111827,#312e81 55%,#0e7490);display:flex;align-items:center;justify-content:center;text-align:center;padding:26px;font-size:clamp(22px,4vw,38px);font-weight:1000;text-transform:uppercase;letter-spacing:.02em;position:relative;overflow:hidden}
+    .meme:after{content:"";position:absolute;inset:-40%;background:conic-gradient(from 0deg,transparent,rgba(255,255,255,.16),transparent 30%);animation:spin 7s linear infinite}
+    @keyframes spin{to{transform:rotate(360deg)}} .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+    .stat{font-size:44px;font-weight:1000}.small{font-size:13px;color:var(--muted)}.quiz button{display:block;width:100%;text-align:left;margin:8px 0;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);color:var(--text);border-radius:14px;padding:13px 14px;cursor:pointer}.quiz button:hover{background:rgba(255,255,255,.14)}
+    .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);opacity:0;background:#fff;color:#111;border-radius:999px;padding:12px 18px;font-weight:900;transition:.25s;pointer-events:none}.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+    .footer{margin-top:26px;text-align:center;color:var(--muted);font-size:13px}.confetti{position:fixed;inset:0;pointer-events:none;z-index:5}
+  </style>
+</head>
+<body>
+<canvas class="confetti" id="confetti"></canvas>
+<div class="wrap">
+  <section class="hero">
+    <div class="badge">неофициальный фан-проект • звуки синтезированы • без реальных записей</div>
+    <h1>МЕЛЛХАЙП</h1>
+    <p class="sub">Интерактивный фан-сайт про интернет-хайп: жми кнопки, генери мемы, качай уровень хайпа и проходи абсурдный квиз. Сделано по фану.</p>
+  </section>
+
+  <section class="grid">
+    <div class="card span7">
+      <h2>🎛️ Саундборд «вайб трансляции»</h2>
+      <div class="pad" id="pad"></div>
+      <p class="note">Короткие синтезированные сигналы — это пародийные «звуковые реакции», не реальные аудио персоны.</p>
+    </div>
+
+    <div class="card span5">
+      <h2>😹 Мем-генератор</h2>
+      <div class="meme" id="meme">НАЖМИ КНОПКУ — БУДЕТ МЕМ</div>
+      <div class="row"><button class="btn alt" id="makeMeme">Сгенерить мем</button><button class="btn" id="copyMeme">Скопировать</button></div>
+      <p class="note" id="memeStatus"></p>
+    </div>
+
+    <div class="card span4">
+      <h2>🔥 Хайп-кликер</h2>
+      <div class="stat"><span id="hype">0</span> хайпа</div>
+      <div class="row"><button class="btn gold" id="click">НАЖАТЬ ХАЙП</button><button class="btn" id="reset">Сброс</button></div>
+      <p class="note" id="rank">Ранг: новичок чата</p>
+    </div>
+
+    <div class="card span5 quiz">
+      <h2>🧠 Квиз: «сколько ты в теме?»</h2>
+      <div id="quizBox">Загрузка вопроса…</div>
+      <p class="note" id="quizScore">Счёт: 0/0</p>
+    </div>
+
+    <div class="card span3">
+      <h2>🥚 Пасхалка</h2>
+      <p class="small">Набери на клавиатуре: <b>mell</b> — будет салют. Или нажми кнопку ниже.</p>
+      <div class="row"><button class="btn alt" id="egg">Устроить салют</button></div>
+    </div>
+  </section>
+
+  <p class="footer">Фанатский пародийный сайт. Не является официальным проектом и не использует реальные записи/фото. Для публикации залей index.html на любой статический хостинг.</p>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const pad = document.getElementById('pad');
+const labels = ['ЗДАРОВА','ТОП ХАЙП','АПВОУТ','ДОНАТ ЗАШЁЛ','ЧАТ ОГОНЬ','ЭТО БАЗА','МЕМ ДЕТЕКТЕД','ВАЙБ +100'];
+let ctx;
+function audio(){ if(!ctx) ctx = new (window.AudioContext||window.webkitAudioContext)(); return ctx; }
+function beep(freq=440, dur=.12, type='square', when=0, vol=.12){
+  const a=audio(), o=a.createOscillator(), g=a.createGain();
+  o.type=type; o.frequency.setValueAtTime(freq,a.currentTime+when);
+  g.gain.setValueAtTime(vol,a.currentTime+when); g.gain.exponentialRampToValueAtTime(.0001,a.currentTime+when+dur);
+  o.connect(g); g.connect(a.destination); o.start(a.currentTime+when); o.stop(a.currentTime+when+dur+.02);
+}
+function sound(i){
+  const p=[0,3,5,7,10][i%5];
+  beep(220*Math.pow(2,p/12),.10,'square',0,.14); beep(330*Math.pow(2,p/12),.12,'sawtooth',.08,.09); beep(660,.08,'triangle',.18,.08);
+  if(i%3===0) beep(880,.18,'sine',.26,.07);
+}
+labels.forEach((t,i)=>{ const b=document.createElement('button'); b.className='btn'; b.textContent=t; b.onclick=()=>{sound(i); pop(); b.animate([{transform:'scale(1)'},{transform:'scale(.96)'},{transform:'scale(1)'}],{duration:160});}; pad.appendChild(b); });
+
+const memes=[
+ 'Когда сказал «по фану», а теперь это твой личный бренд',
+ 'Хайп: есть. План: появится. Вайб: стабильный',
+ 'Я не кричу в чат, я энергично соглашаюсь',
+ 'Сон? Не слышал. Зато знаю все мемы недели',
+ 'Уровень хайпа: дедлайн горит, а я делаю вид, что это фича',
+ 'Если серьёзно — значит уже не смешно. База.',
+ 'Мемы не ищут меня. Они строят маршрут до меня',
+ 'Интернет: огромный. Мои табы: ещё больше',
+ 'Не нейросеть, а хайп-контент-головной мозг'
+];
+const meme=document.getElementById('meme'), st=document.getElementById('memeStatus');
+function setMeme(){ meme.textContent=memes[Math.floor(Math.random()*memes.length)]; st.textContent=''; beep(520,.08,'triangle',0,.08); beep(780,.1,'triangle',.09,.08); }
+document.getElementById('makeMeme').onclick=setMeme;
+document.getElementById('copyMeme').onclick=async()=>{ try{ await navigator.clipboard.writeText(meme.textContent); st.textContent='Скопировано ✅';}catch(e){ st.textContent='Не дал скопировать браузер, но текст выше.'; } };
+
+let hype=0, score=0, answered=0;
+const ranks=[[0,'новичок чата'],[25,'зритель с вибрацией'],[75,'местный мемолог'],[150,'архитектор хайпа'],[300,'легенда ленты'],[600,'повелитель базы']];
+function drawRank(){ const r=[...ranks].reverse().find(x=>hype>=x[0])||ranks[0]; document.getElementById('rank').textContent='Ранг: '+r[1]; }
+document.getElementById('click').onclick=()=>{ hype += 1 + Math.floor(Math.random()*3); document.getElementById('hype').textContent=hype; drawRank(); sound(Math.floor(Math.random()*8)); if(hype%50===0) boom(80); };
+document.getElementById('reset').onclick=()=>{hype=0;document.getElementById('hype').textContent=0;drawRank();};
+
+const questions=[
+ {q:'Что делает обычный вечер интернет-хайпа?', a:['Спит вовремя','Листает ленту «ещё 5 минут»','Выключает телефон','Читает инструкцию'], c:1},
+ {q:'Лучший план на скуку?', a:['Паника','Мемы','Тишина','Режим ожидания'], c:1},
+ {q:'Если чат пишет «база», значит…', a:['всё понятно','всё очень понятно','согласие высокого уровня','все варианты верны'], c:3},
+ {q:'Идеальный звук кнопки на сайте?', a:['бип','БИП','бээээп','всё сразу, но по фану'], c:3},
+ {q:'Что важнее в меме?', a:['логика','смысл','случайность','точный тайминг'], c:3}
+];
+const quizBox=document.getElementById('quizBox'), scoreEl=document.getElementById('quizScore');
+let qi=0;
+function renderQuiz(){ const item=questions[qi]; quizBox.innerHTML='<b>'+item.q+'</b>'+item.a.map((x,i)=>`<button onclick="answer(${i})">${x}</button>`).join(''); }
+window.answer=(i)=>{ const ok=i===questions[qi].c; answered++; if(ok){score++; toast('Верно! +хайп'); beep(880,.08,'sine'); beep(1320,.1,'sine',.08);} else {toast('Мимо, но вайб сохранился'); beep(180,.16,'sawtooth');} scoreEl.textContent=`Счёт: ${score}/${answered}`; qi=(qi+1)%questions.length; renderQuiz(); };
+renderQuiz();
+
+function toast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('show'),1400); }
+const c=document.getElementById('confetti'), x=c.getContext('2d'); let parts=[];
+function resize(){c.width=innerWidth;c.height=innerHeight} addEventListener('resize',resize); resize();
+function boom(n=120){ for(let i=0;i<n;i++) parts.push({x:innerWidth/2,y:innerHeight*.35,vx:(Math.random()-.5)*12,vy:(Math.random()-.9)*10,g:.22,life:70+Math.random()*30,col:`hsl(${Math.random()*360} 90% 62%)`,s:3+Math.random()*6}); }
+function loop(){ x.clearRect(0,0,c.width,c.height); parts=parts.filter(p=>p.life>0); for(const p of parts){p.x+=p.vx;p.y+=p.vy;p.vy+=p.g;p.life--;x.globalAlpha=Math.max(p.life/100,0);x.fillStyle=p.col;x.fillRect(p.x,p.y,p.s,p.s);} x.globalAlpha=1; requestAnimationFrame(loop);} loop();
+function pop(){boom(35);} document.getElementById('egg').onclick=()=>boom(220);
+let typed=''; addEventListener('keydown',e=>{ typed=(typed+e.key.toLowerCase()).slice(-4); if(typed==='mell'){boom(260); toast('Пасхалка найдена!'); typed='';} });
+setMeme();
+</script>
+</body>
+</html>
